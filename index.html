@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-modo="web">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0b6357">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-192.png">
+<title>Minhas Demandas</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --fundo: #eef1f0; --folha: #ffffff; --tinta: #17211f; --suave: #566461; --linha: #d7dedc;
+  --marca: #0b6357; --marca-tinta: #ffffff; --marca-leve: #dcece8; --atraso: #b3341b; --atraso-leve: #fbe7e2;
+}
+@media (prefers-color-scheme: dark) { :root {
+  --fundo: #111716; --folha: #1b2322; --tinta: #e8eeec; --suave: #9daba7; --linha: #313c3a;
+  --marca: #62c4b2; --marca-tinta: #0a201c; --marca-leve: #1f3833; --atraso: #ff9b84; --atraso-leve: #40231d;
+} }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--fundo); color: var(--tinta); font: 16px/1.45 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0; background: none; }
+:focus-visible { outline: 2px solid var(--marca); outline-offset: 2px; }
+.casca { max-width: 760px; margin: 0 auto; padding: 0 16px calc(96px + env(safe-area-inset-bottom)); }
+header { position: sticky; top: 0; z-index: 5; background: var(--fundo); padding: 16px 0 12px; }
+.topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+h1 { font-size: 1.35rem; line-height: 1.2; margin: 0; font-weight: 650; }
+.estado { font-size: .85rem; color: var(--suave); padding: 8px 10px; border-radius: 8px; text-align: right; }
+.estado.ruim { color: var(--atraso); }
+button.estado:hover { background: var(--marca-leve); }
+.novo { display: flex; gap: 8px; }
+.novo input { flex: 1; min-width: 0; }
+.voz { width: 46px; min-height: 46px; flex: none; display: grid; place-items: center; border-radius: 10px; background: var(--marca-leve); color: var(--marca); }
+.voz svg { width: 22px; height: 22px; }
+.voz[aria-pressed=true] { background: var(--atraso); color: var(--folha); }
+.campo { width: 100%; background: var(--folha); border: 1px solid var(--linha); border-radius: 10px; padding: 11px 13px; min-height: 46px; }
+.botao { background: var(--marca); color: var(--marca-tinta); border-radius: 10px; padding: 0 18px; min-height: 46px; font-weight: 600; white-space: nowrap; }
+.botao:hover { filter: brightness(1.08); }
+.botao.leve { background: var(--marca-leve); color: var(--tinta); }
+.botao.perigo { background: none; color: var(--atraso); padding: 0 8px; }
+.pista { min-height: 24px; margin: 6px 2px 0; font-size: .88rem; color: var(--suave); }
+.pista button { color: var(--marca); text-decoration: underline; padding: 0 4px; }
+nav { display: flex; gap: 4px; margin-top: 8px; border-bottom: 1px solid var(--linha); }
+nav button { flex: 1; padding: 10px 4px; color: var(--suave); border-bottom: 3px solid transparent; }
+nav button[aria-selected=true] { color: var(--tinta); font-weight: 650; border-color: var(--marca); }
+h2 { font-size: .95rem; margin: 22px 2px 8px; font-weight: 650; }
+h2 span { color: var(--suave); font-weight: 400; }
+h2.atraso { color: var(--atraso); }
+ul { list-style: none; margin: 0; padding: 0; background: var(--folha); border-radius: 12px; overflow: hidden; }
+li { display: flex; align-items: stretch; border-bottom: 1px solid var(--linha); }
+li:last-child { border-bottom: 0; }
+.marcar { width: 50px; flex: none; display: grid; place-items: center; }
+.marcar i { width: 22px; height: 22px; border: 2px solid var(--suave); border-radius: 50%; display: grid; place-items: center; font: 700 14px/1 system-ui; color: transparent; }
+.marcar:hover i { border-color: var(--marca); color: var(--marca); }
+.feita .marcar i { background: var(--marca); border-color: var(--marca); color: var(--marca-tinta); }
+.corpo { flex: 1; min-width: 0; text-align: left; padding: 11px 14px 11px 0; }
+.corpo b { display: block; font-weight: 500; overflow-wrap: anywhere; }
+.corpo small { display: block; font-size: .86rem; color: var(--suave); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.corpo small.atraso { color: var(--atraso); }
+.feita b { color: var(--suave); text-decoration: line-through; }
+.hora { width: 50px; flex: none; display: grid; place-items: center; }
+.hora i { width: 10px; height: 10px; border-radius: 3px; background: var(--cor, var(--suave)); }
+.vazio { color: var(--suave); padding: 36px 12px; text-align: center; }
+details summary { cursor: pointer; color: var(--suave); margin: 24px 2px 8px; }
+.mes { display: flex; align-items: center; justify-content: space-between; margin: 16px 0 8px; }
+.mes h2 { margin: 0; font-size: 1.05rem; }
+.mes h2::first-letter { text-transform: uppercase; }
+.mes button { min-width: 46px; height: 46px; border-radius: 10px; font-size: 1.2rem; }
+.mes button:hover { background: var(--marca-leve); }
+.grade { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; background: var(--folha); border-radius: 12px; padding: 8px; }
+.grade span { text-align: center; color: var(--suave); font-size: .8rem; padding: 4px 0; }
+.grade button { min-height: 50px; border-radius: 8px; padding: 6px 0; display: flex; flex-direction: column; align-items: center; gap: 5px; }
+.grade button:hover { background: var(--marca-leve); }
+.grade .fora { opacity: .45; }
+.grade .agora { font-weight: 750; color: var(--marca); }
+.grade button[aria-pressed=true] { background: var(--marca); color: var(--marca-tinta); }
+.grade .pontos { color: inherit; display: flex; gap: 3px; height: 6px; }
+.pontos i { width: 6px; height: 6px; border-radius: 50%; background: var(--marca); }
+.pontos i.g { background: none; border: 1.5px solid currentColor; }
+button[aria-pressed=true] .pontos i { background: currentColor; }
+button[aria-pressed=true] .pontos i.g { background: none; }
+.notas { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; margin-top: 16px; }
+.nota { background: var(--folha); border-radius: 12px; padding: 14px; text-align: left; min-height: 110px; display: flex; flex-direction: column; justify-content: flex-start; gap: 4px; }
+.nota:hover { box-shadow: inset 0 0 0 2px var(--marca); }
+.nota b { font-weight: 600; overflow-wrap: anywhere; }
+.nota span { color: var(--suave); font-size: .92rem; white-space: pre-wrap; overflow: hidden; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; }
+dialog { border: 0; border-radius: 16px; padding: 20px; width: min(540px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); background: var(--folha); color: var(--tinta); }
+dialog::backdrop { background: rgb(8 18 16 / .5); }
+dialog h2 { margin: 0 0 14px; font-size: 1.15rem; }
+dialog .campo { background: var(--fundo); }
+label { display: block; font-size: .9rem; margin: 0 0 12px; }
+label > .campo { margin-top: 4px; font-size: 1rem; }
+textarea.campo { min-height: 110px; resize: vertical; }
+#eNota textarea.campo { min-height: 45vh; }
+.dupla { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.acoes { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; margin-top: 8px; }
+.acoes .perigo { margin-right: auto; }
+.caixa { display: flex; align-items: center; gap: 10px; min-height: 40px; }
+.caixa input { width: 20px; height: 20px; accent-color: var(--marca); }
+ol { padding-left: 22px; margin: 0 0 14px; } ol li { display: list-item; border: 0; padding: 4px 0; }
+ol a { color: var(--marca); }
+canvas { display: block; margin: 12px auto; border-radius: 8px; width: 244px; height: 244px; image-rendering: pixelated; }
+.aviso { background: var(--atraso-leve); color: var(--tinta); border-radius: 10px; padding: 10px 12px; margin: 12px 0 0; font-size: .92rem; overflow-wrap: anywhere; }
+.convite { background: var(--marca-leve); border-radius: 12px; padding: 14px; margin-top: 16px; display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+#torrada { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--tinta); color: var(--fundo); border-radius: 10px; padding: 12px 16px; z-index: 20; display: flex; gap: 14px; max-width: calc(100vw - 24px); }
+#torrada button { font-weight: 700; text-decoration: underline; }
+</style>
+</head>
+<body>
+<div class="casca">
+  <header>
+    <div class="topo"><h1>Minhas Demandas</h1><button class="estado" id="estado" type="button"></button></div>
+    <form class="novo" id="novo">
+      <input class="campo" id="texto" autocomplete="off" maxlength="300" enterkeyhint="done">
+      <button type="button" class="voz" id="voz" aria-label="Falar em vez de digitar" aria-pressed="false" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+      <button class="botao">Anotar</button>
+    </form>
+    <div class="pista" id="pista" aria-live="polite"></div>
+    <nav role="tablist">
+      <button role="tab" data-aba="demandas">Demandas</button>
+      <button role="tab" data-aba="agenda">Agenda</button>
+      <button role="tab" data-aba="notas">Notas</button>
+    </nav>
+  </header>
+  <div class="aviso" id="aviso" hidden></div>
+  <div class="convite" id="instalar" hidden><span>Tenha o Minhas Demandas como aplicativo no celular.</span><button type="button" class="botao" id="bInstalar">Instalar</button></div>
+  <main id="conteudo"></main>
+</div>
+
+<dialog id="editor"><form method="dialog" id="eForm">
+  <h2 id="eTitulo"></h2>
+  <label>Título <input class="campo" id="eNome" maxlength="300" required></label>
+  <div id="eDatas">
+    <div class="dupla">
+      <label>Dia <input class="campo" type="date" id="eDia"></label>
+      <label>Hora <input class="campo" type="time" id="eHora"></label>
+    </div>
+    <label>Repetir <select class="campo" id="eRepetir">
+      <option value="">Não repetir</option><option value="daily">Todo dia</option><option value="weekdays">Dias úteis</option>
+      <option value="weekly">Toda semana</option><option value="monthly">Todo mês</option></select></label>
+  </div>
+  <div id="eNota"><label><span id="eRotulo"></span> <textarea class="campo" id="eNotas" maxlength="20000"></textarea></label></div>
+  <div class="acoes">
+    <button type="button" class="botao perigo" id="eApagar">Apagar</button>
+    <button type="button" class="botao leve" data-fechar>Cancelar</button>
+    <button class="botao">Salvar</button>
+  </div>
+</form></dialog>
+
+<dialog id="ajustes">
+  <h2>Ajustes</h2>
+  <label>Repetir o lembrete a cada <select class="campo" id="aNag">
+    <option value="5">5 minutos</option><option value="10">10 minutos</option><option value="15">15 minutos</option><option value="30">30 minutos</option><option value="60">1 hora</option></select></label>
+  <label class="caixa"><input type="checkbox" id="aSom"> Tocar som no lembrete</label>
+  <label class="caixa"><input type="checkbox" id="aInicio"> Abrir junto com o Windows</label>
+  <h2 style="margin-top:14px">Celular e Google Agenda</h2>
+  <div id="aPassos">
+    <ol>
+      <li><button type="button" class="botao leve" id="aCopiar">Copiar o código</button></li>
+      <li>Abra <a href="https://script.google.com/create" target="_blank" rel="noopener">um novo projeto no Google Apps Script</a>, apague o que estiver lá, cole o código e salve.</li>
+      <li>Escolha a função <b>instalar</b>, clique em <b>Executar</b> e autorize.</li>
+      <li>Clique em <b>Implantar</b>, <b>Nova implantação</b>, tipo <b>App da Web</b>. Executar como <b>Eu</b>, acesso para <b>Qualquer pessoa</b>.</li>
+      <li>Copie o link que termina em <b>/exec</b> e cole aqui embaixo.</li>
+    </ol>
+  </div>
+  <label>Link do App da Web <input class="campo" id="aUrl" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off" spellcheck="false"></label>
+  <div id="aCelular" hidden>
+    <p style="margin:0">Aponte a câmera do celular, abra o link e toque em <b>Instalar</b>. Este código dá acesso às suas demandas e aos seus compromissos: não mostre a outras pessoas.</p>
+    <canvas id="aQr" width="61" height="61" role="img" aria-label="QR code com o link do celular"></canvas>
+    <button type="button" class="botao leve" id="aLink">Copiar link do celular</button>
+  </div>
+  <div class="aviso" id="aErro" hidden></div>
+  <div class="acoes"><button type="button" class="botao leve" data-fechar>Fechar</button><button type="button" class="botao" id="aSalvar">Salvar</button></div>
+</dialog>
+<div id="torrada" role="status" hidden><span></span><button type="button">Desfazer</button></div>
+
+<script>
+// Regras puras (sem tela): entender texto em português, repetir, agrupar, gerar QR.
+const Logica = (() => {
+  const L = '(?<![\\p{L}\\d])', R = '(?![\\p{L}\\d])';
+  const re = s => new RegExp(L + '(?:' + s + ')' + R, 'iu');
+  const SEMANA = ['domingo', 'segunda', 'ter[çc]a', 'quarta', 'quinta', 'sexta', 's[áa]bado'];
+  const NUM = { um: 1, uma: 1, dois: 2, duas: 2, 'três': 3, tres: 3, quatro: 4, cinco: 5, dez: 10, quinze: 15, vinte: 20, trinta: 30, meia: 0.5 };
+  const p2 = n => String(n).padStart(2, '0');
+  const meiaNoite = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  const maisDias = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n, d.getHours(), d.getMinutes());
+
+  /** "pagar conta amanhã às 14h" -> { title, due, repeat } */
+  function interpretar(texto, agora = new Date()) {
+    let t = ' ' + texto + ' ', dia = null, hora = null, repeat = null, exato = null, m;
+    const tira = r => { const x = t.match(r); if (x) t = t.replace(r, ' '); return x; };
+
+    if (tira(re('todos? os dias|todo dia(?! \\d)|diariamente'))) repeat = 'daily';
+    else if (tira(re('(?:todos os |nos )?dias [úu]teis'))) repeat = 'weekdays';
+    else if (tira(re('toda semana|semanalmente'))) repeat = 'weekly';
+    else if (tira(re('todo m[êe]s|mensalmente'))) repeat = 'monthly';
+
+    if ((m = tira(re('(?:daqui(?: a)?|em) (\\d+|um|uma|dois|duas|tr[êe]s|quatro|cinco|dez|quinze|vinte|trinta|meia) ?(min(?:uto)?s?|h|horas?|dias?|semanas?)')))) {
+      const n = NUM[m[1].toLowerCase()] ?? Number(m[1]), u = m[2].toLowerCase();
+      if (u.startsWith('min')) exato = agora.getTime() + n * 60000;
+      else if (u.startsWith('h')) exato = agora.getTime() + n * 3600000;
+      else dia = maisDias(meiaNoite(agora), Math.round(n * (u.startsWith('s') ? 7 : 1)));
+    }
+
+    // horário falado por extenso: "às duas e meia da tarde" -> "às 2:30 da tarde"
+    const HORAS = ['uma', 'duas', 'tr[êe]s', 'quatro', 'cinco', 'seis', 'sete', 'oito', 'nove', 'dez', 'onze', 'doze'];
+    const MIN = { meia: 30, trinta: 30, quinze: 15, dez: 10, vinte: 20, 'quarenta e cinco': 45 };
+    t = t.replace(re('(às|à) (\\d{1,2}|' + HORAS.join('|') + ')(?: horas?)?(?: e (quarenta e cinco|meia|trinta|quinze|dez|vinte))?' + R + '(?! ?[:h]\\d?)'), (tudo, _p, h, mi) => {
+      const n = /^\d/.test(h) ? Number(h) : HORAS.findIndex(x => new RegExp('^' + x + '$', 'i').test(h)) + 1;
+      return `às ${n}:${p2(mi ? MIN[mi.toLowerCase()] : 0)}`;
+    });
+
+    // horário
+    const hh = (h, min, periodo) => {
+      h = Number(h); min = Number(min || 0);
+      if (periodo && /tarde|noite/i.test(periodo) && h < 12) h += 12;
+      return h < 24 && min < 60 ? [h, min] : null;
+    };
+    const prep = '(?:(?:[àa]s?|ao|at[ée] (?:[àa]s)?|pelas) ?)?', per = '(?: ?(?:da|de) (manh[ãa]|tarde|noite))?';
+    for (const [r, f] of [
+      [re(prep + '(\\d{1,2}) ?(?:h|hs|horas?) ?(\\d{2})?(?:min)?' + per), x => hh(x[1], x[2], x[3])],
+      [re(prep + '(\\d{1,2}):(\\d{2})(?: ?h)?' + per), x => hh(x[1], x[2], x[3])],
+      [re('(?:[àa]s) (\\d{1,2})' + per), x => hh(x[1], 0, x[2])],
+      [re('(\\d{1,2}) da (manh[ãa]|tarde|noite)'), x => hh(x[1], 0, x[2])],
+      [re(prep + 'meio[- ]dia'), () => [12, 0]]
+    ]) {
+      if (hora || exato) break;
+      const x = t.match(r);
+      if (x && (hora = f(x))) t = t.replace(r, ' \u0001 ');
+    }
+
+    // dia
+    if (!dia && !exato) {
+      if (tira(re('depois de amanh[ãa]'))) dia = maisDias(meiaNoite(agora), 2);
+      else if (tira(re('amanh[ãa]'))) dia = maisDias(meiaNoite(agora), 1);
+      else if (tira(re('hoje'))) dia = meiaNoite(agora);
+      else if ((m = t.match(re('(?:no |na |para |at[ée] )?(?:dia )?(\\d{1,2})/(\\d{1,2})(?:/(\\d{2,4}))?')))) {
+        let ano = m[3] ? Number(m[3].length === 2 ? '20' + m[3] : m[3]) : agora.getFullYear();
+        let d = new Date(ano, m[2] - 1, m[1]);
+        if (!m[3] && d < meiaNoite(agora)) d = new Date(++ano, m[2] - 1, m[1]);
+        if (d.getDate() === Number(m[1]) && d.getMonth() === m[2] - 1) { dia = d; t = t.replace(m[0], ' '); }
+      } else if ((m = t.match(re('(?:no |at[ée] o? ?|todo )?dia (\\d{1,2})'))) && m[1] >= 1 && m[1] <= 31) {
+        if (/todo/i.test(m[0])) repeat = 'monthly';
+        for (let i = 0; i < 12 && !dia; i++) {
+          const d = new Date(agora.getFullYear(), agora.getMonth() + i, m[1]);
+          if (d.getDate() === Number(m[1]) && d >= meiaNoite(agora)) dia = d;
+        }
+        t = t.replace(m[0], ' ');
+      } else for (let i = 0; i < 7 && !dia; i++) {
+        // "segunda via do boleto" não é dia da semana: exige "-feira", "na/toda..." ou fim da frase
+        const n = SEMANA[i];
+        m = t.match(re(`(?:(?:na|no|at[ée]|nesta|neste|pr[óo]xim[ao]|na pr[óo]xima|no pr[óo]ximo|tod[ao]s?(?: [ao]s)?) )${n}s?(?:[- ]feiras?)?`))
+          || t.match(re(`${n}[- ]feiras?`)) || t.match(new RegExp(L + n + '(?=\\s*(?:\\u0001|$))', 'iu'));
+        if (!m) continue;
+        if (/^tod/i.test(m[0])) repeat = 'weekly';
+        let falta = (i - agora.getDay() + 7) % 7;
+        if (falta === 0 && !(hora && hora[0] * 60 + hora[1] > agora.getHours() * 60 + agora.getMinutes())) falta = 7;
+        dia = maisDias(meiaNoite(agora), falta);
+        t = t.replace(m[0], ' ');
+      }
+    }
+
+    let due = exato;
+    if (!due && (dia || hora || repeat)) {
+      const base = dia || meiaNoite(agora);
+      const [h, min] = hora || [9, 0];
+      let d = new Date(base.getFullYear(), base.getMonth(), base.getDate(), h, min);
+      if (d <= agora) {
+        if (!dia || repeat) d = maisDias(d, 1);                         // só horário: próxima vez que ele chegar
+        else if (!hora) d = new Date(agora.getTime() + 3600000);        // "hoje" depois das 9h
+      }
+      if (repeat === 'weekdays') while (d.getDay() % 6 === 0) d = maisDias(d, 1);
+      due = d.getTime();
+    }
+    const title = t.replace(/\u0001/g, ' ').replace(/\s+/g, ' ').replace(/\s+([,.;])/g, '$1')
+      .replace(/^[\s,;-]+|[\s,;-]+$/g, '').replace(/\s(?:às|as|para|até|no|na)$/iu, '').trim();
+    return { title: title || texto.trim(), due: due ? Math.floor(due / 60000) * 60000 : null, repeat };
+  }
+
+  function proxima(item, agora = Date.now()) {
+    let d = new Date(item.due);
+    const alvo = item.anchorDay || d.getDate();
+    do {
+      if (item.repeat === 'monthly') {
+        const ultimo = new Date(d.getFullYear(), d.getMonth() + 2, 0).getDate();
+        d = new Date(d.getFullYear(), d.getMonth() + 1, Math.min(alvo, ultimo), d.getHours(), d.getMinutes());
+      } else {
+        d = maisDias(d, item.repeat === 'weekly' ? 7 : 1);
+        if (item.repeat === 'weekdays') while (d.getDay() % 6 === 0) d = maisDias(d, 1);
+      }
+    } while (d.getTime() <= agora);
+    return { due: d.getTime(), anchorDay: item.repeat === 'monthly' ? alvo : null };
+  }
+
+  function concluir(item, agora = Date.now()) {
+    if (item.repeat && item.due) return { ...item, ...proxima(item, agora), snoozeUntil: null };
+    return { ...item, done: true, doneAt: agora, snoozeUntil: null };
+  }
+
+  function grupo(item, agora = new Date()) {
+    if (!item.due) return 'semdata';
+    const h = meiaNoite(agora).getTime(), a = maisDias(meiaNoite(agora), 1).getTime(), d = maisDias(meiaNoite(agora), 2).getTime();
+    if (item.due <= agora.getTime()) return 'atrasadas';
+    return item.due < a && item.due >= h ? 'hoje' : item.due < d ? 'amanha' : 'proximas';
+  }
+
+  /** QR code versão 9, correção L (até 230 bytes). Devolve matriz 53x53 de booleanos. */
+  function qr(texto) {
+    const bytes = [...new TextEncoder().encode(texto)];
+    if (bytes.length > 230) return null;
+    const N = 53, bits = [];
+    const poe = (v, n) => { for (let i = n - 1; i >= 0; i--) bits.push(v >> i & 1); };
+    poe(4, 4); poe(bytes.length, 8); bytes.forEach(b => poe(b, 8)); poe(0, Math.min(4, 232 * 8 - bits.length));
+    while (bits.length % 8) bits.push(0);
+    const dados = [];
+    for (let i = 0; i < bits.length; i += 8) dados.push(parseInt(bits.slice(i, i + 8).join(''), 2));
+    for (let p = 0xEC; dados.length < 232; p ^= 0xFD) dados.push(p);
+    const mul = (x, y) => { let z = 0; for (let i = 7; i >= 0; i--) { z = z << 1 ^ (z >> 7) * 0x11D; z ^= (y >> i & 1) * x; } return z; };
+    const ger = Array(30).fill(0); ger[29] = 1;
+    for (let i = 0, r = 1; i < 30; i++, r = mul(r, 2)) for (let j = 0; j < 30; j++) { ger[j] = mul(ger[j], r); if (j < 29) ger[j] ^= ger[j + 1]; }
+    const blocos = [dados.slice(0, 116), dados.slice(116)];
+    const ec = blocos.map(b => { const r = Array(30).fill(0); for (const x of b) { const f = x ^ r.shift(); r.push(0); ger.forEach((g, i) => r[i] ^= mul(g, f)); } return r; });
+    const fluxo = [];
+    for (let i = 0; i < 116; i++) blocos.forEach(b => fluxo.push(b[i]));
+    for (let i = 0; i < 30; i++) ec.forEach(b => fluxo.push(b[i]));
+    const m = Array.from({ length: N }, () => Array(N).fill(null));
+    const s = (x, y, v) => { if (x >= 0 && y >= 0 && x < N && y < N) m[y][x] = !!v; };
+    for (let i = 0; i < N; i++) { s(6, i, i % 2 === 0); s(i, 6, i % 2 === 0); }
+    for (const [cx, cy] of [[3, 3], [N - 4, 3], [3, N - 4]]) for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) { const d = Math.max(Math.abs(dx), Math.abs(dy)); s(cx + dx, cy + dy, d !== 2 && d !== 4); }
+    const al = [6, 26, 46];
+    for (const cx of al) for (const cy of al) if (!((cx === 6 && cy === 6) || (cx === 6 && cy === 46) || (cx === 46 && cy === 6)))
+      for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) s(cx + dx, cy + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
+    const f = 0x77C4, b = i => f >> i & 1; // L, máscara 0
+    for (let i = 0; i <= 5; i++) s(8, i, b(i));
+    s(8, 7, b(6)); s(8, 8, b(7)); s(7, 8, b(8));
+    for (let i = 9; i < 15; i++) s(14 - i, 8, b(i));
+    for (let i = 0; i < 8; i++) s(N - 1 - i, 8, b(i));
+    for (let i = 8; i < 15; i++) s(8, N - 15 + i, b(i));
+    s(8, N - 8, 1);
+    for (let i = 0; i < 18; i++) { const v = 0x09A99 >> i & 1, p = N - 11 + i % 3, q = Math.floor(i / 3); s(p, q, v); s(q, p, v); }
+    let k = 0;
+    for (let dir = N - 1; dir >= 1; dir -= 2) {
+      if (dir === 6) dir = 5;
+      for (let v = 0; v < N; v++) for (let j = 0; j < 2; j++) {
+        const x = dir - j, y = (dir + 1 & 2) === 0 ? N - 1 - v : v;
+        if (m[y][x] !== null) continue;
+        const bit = k < fluxo.length * 8 ? fluxo[k >> 3] >> 7 - (k & 7) & 1 : 0; k++;
+        m[y][x] = !!(bit ^ ((x + y) % 2 === 0));
+      }
+    }
+    return m;
+  }
+
+  return { interpretar, proxima, concluir, grupo, qr };
+})();
+if (typeof module !== 'undefined') module.exports = Logica;
+
+</script>
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const WEB = document.documentElement.dataset.modo === 'web'; // versão instalável no celular
+const NO_PC = !WEB && !(window.google && google.script);
+let destino = '', convite = null;
+let itens = new Map(), compromissos = [], pendentes = new Map(), aba = 'demandas', cfg = {}, estado = {};
+let mes = new Date(), diaSel = new Date(), editando = null, ignorarData = false, chave = '', ultimaTela = '', enviando = false, rev = 0;
+
+/* ---------- comunicação ---------- */
+async function pc(rota, dados = {}) {
+  const r = await fetch('/api/' + rota, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Chave-Local': chave }, body: JSON.stringify(dados) });
+  const j = await r.json();
+  if (!j.ok) throw new Error(j.erro || 'Falha');
+  return j;
+}
+async function nuvem(mudancas) {
+  if (WEB) {
+    // text/plain evita a consulta prévia do navegador, que o Apps Script não responde
+    const r = await fetch(`https://script.google.com/macros/s/${destino}/exec`, { method: 'POST', body: JSON.stringify({ chave, mudancas }), signal: AbortSignal.timeout(60000) });
+    const j = await r.json();
+    if (!j.ok) throw Object.assign(new Error(j.erro), { codigo: j.codigo });
+    return j;
+  }
+  return new Promise((ok, falha) => google.script.run.withSuccessHandler(t => {
+    const j = JSON.parse(t);
+    j.ok ? ok(j) : falha(Object.assign(new Error(j.erro), { codigo: j.codigo }));
+  }).withFailureHandler(falha).api(chave, JSON.stringify(mudancas)));
+}
+const guardar = (k, v) => { try { localStorage.setItem(k, v); } catch { /* navegador sem armazenamento */ } };
+const ler = k => { try { return localStorage.getItem(k); } catch { return null; } };
+
+async function sincronizar() {
+  if (enviando || !chave) return;
+  enviando = true;
+  const lote = [...pendentes.values()];
+  try {
+    const r = NO_PC ? await pc(lote.length ? 'salvar' : 'estado', { itens: lote, rev }) : await nuvem(lote);
+    for (const i of lote) if (pendentes.get(i.id) === i) pendentes.delete(i.id);
+    if (NO_PC) { cfg = r.config; estado = r.estado; }
+    else { guardar('pendentes', JSON.stringify([...pendentes.values()])); estado = { tipo: r.aviso ? 'erro' : 'ok', texto: r.aviso || 'Sincronizado' }; }
+    if (r.igual) { enviando = false; desenhar(); if (pendentes.size) sincronizar(); return; }
+    rev = r.rev;
+    itens = new Map(r.itens.map(i => [i.id, i]));
+    for (const [id, i] of pendentes) itens.set(id, i);
+    if (r.compromissos) compromissos = r.compromissos;
+    if (WEB) guardar('copia', JSON.stringify({ itens: r.itens, compromissos })); // para abrir sem internet
+  } catch (e) {
+    estado = { tipo: 'erro', texto: NO_PC ? 'O programa do computador foi fechado. Abra-o de novo.' : WEB ? 'Sem conexão. O que você anotar fica guardado aqui e é enviado depois.' : 'Sem conexão. ' + (e.message || '') };
+    if (e.codigo === 'chave') estado.texto = 'Este link não vale mais. Leia de novo o QR code no computador.';
+  }
+  enviando = false;
+  desenhar();
+  if (pendentes.size && estado.tipo !== 'erro') sincronizar();
+}
+function salvar(item) {
+  const velho = itens.get(item.id);
+  item = { ...item, updatedAt: Math.max(Date.now(), (velho ? velho.updatedAt : 0) + 1) };
+  itens.set(item.id, item); pendentes.set(item.id, item);
+  if (!NO_PC) guardar('pendentes', JSON.stringify([...pendentes.values()]));
+  desenhar(); sincronizar();
+}
+
+/* ---------- formatos ---------- */
+const hora = t => new Date(t).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+const zero = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+const mais = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+const REPETE = { daily: 'todo dia', weekdays: 'dias úteis', weekly: 'toda semana', monthly: 'todo mês' };
+function nomeDia(t) {
+  const n = Math.round((zero(new Date(t)) - zero(new Date())) / 864e5);
+  if (n === 0) return 'hoje'; if (n === 1) return 'amanhã'; if (n === -1) return 'ontem';
+  const o = { weekday: 'short', day: 'numeric', month: 'short' };
+  if (new Date(t).getFullYear() !== new Date().getFullYear()) o.year = 'numeric';
+  return new Date(t).toLocaleDateString('pt-BR', o);
+}
+const quando = t => nomeDia(t) + ' às ' + hora(t);
+function el(tag, props = {}, ...filhos) {
+  const e = Object.assign(document.createElement(tag), props);
+  e.append(...filhos.filter(Boolean)); return e;
+}
+
+/* ---------- telas ---------- */
+const demandas = () => [...itens.values()].filter(i => i.type === 'demanda' && !i.deleted);
+const porData = (a, b) => (a.due || Infinity) - (b.due || Infinity) || a.createdAt - b.createdAt;
+const doDia = d => { const a = +zero(d), b = +mais(d, 1); return compromissos.filter(c => c.start < b && (c.end > a || c.start >= a)); };
+
+function linha(i, soHora) {
+  const atrasada = !i.done && i.due && i.due <= Date.now();
+  const partes = [];
+  if (i.done) partes.push('concluída ' + (i.doneAt ? nomeDia(i.doneAt) : ''));
+  else if (i.due) partes.push(soHora ? hora(i.due) : quando(i.due));
+  if (i.repeat && !i.done) partes.push(REPETE[i.repeat]);
+  if (i.snoozeUntil > Date.now() && !i.done) partes.push('adiada para ' + quando(i.snoozeUntil));
+  if (i.notes) partes.push(i.notes.split('\n')[0]);
+  const b = el('button', { type: 'button', className: 'marcar' }, el('i', { textContent: '✓' }));
+  b.setAttribute('aria-label', (i.done ? 'Reabrir: ' : 'Concluir: ') + i.title);
+  b.onclick = () => {
+    const antes = itens.get(i.id);
+    if (antes.done) return salvar({ ...antes, done: false, doneAt: null });
+    const novo = Logica.concluir(antes);
+    salvar(novo);
+    torrada(novo.done ? 'Demanda concluída.' : 'Concluída. Próxima: ' + quando(novo.due) + '.', () => salvar(antes));
+  };
+  return el('li', { className: i.done ? 'feita' : '' }, b,
+    el('button', { type: 'button', className: 'corpo', onclick: () => abrir(itens.get(i.id)) },
+      el('b', { textContent: i.title }), partes.length && el('small', { textContent: partes.join(' · '), className: atrasada ? 'atraso' : '' })));
+}
+function linhaCompromisso(c) {
+  const i = el('i'); if (/^#[0-9a-f]{6}$/i.test(c.color || '')) i.style.setProperty('--cor', c.color);
+  return el('li', {}, el('span', { className: 'hora' }, i), el('div', { className: 'corpo' }, el('b', { textContent: c.title }),
+    el('small', { textContent: [c.allDay ? 'dia inteiro' : hora(c.start) + ' às ' + hora(c.end), c.place, c.cal].filter(Boolean).join(' · ') })));
+}
+function listaDia(d, ds) {
+  const tudo = [...doDia(d).map(c => [c.allDay ? 0 : c.start, linhaCompromisso(c)]), ...ds.map(i => [i.due, linha(i, true)])];
+  return tudo.sort((a, b) => a[0] - b[0]).map(x => x[1]);
+}
+
+function telaDemandas(m) {
+  const abertas = demandas().filter(i => !i.done).sort(porData), g = { atrasadas: [], hoje: [], amanha: [], proximas: [], semdata: [] };
+  abertas.forEach(i => g[Logica.grupo(i)].push(i));
+  const hoje = new Date();
+  const blocos = [['Atrasadas', g.atrasadas.map(i => linha(i)), 'atraso'],
+    ['Hoje', listaDia(hoje, g.hoje)], ['Amanhã', listaDia(mais(hoje, 1), g.amanha)],
+    ['Próximos dias', g.proximas.map(i => linha(i))], ['Sem data', g.semdata.map(i => linha(i))]];
+  if (NO_PC && cfg.conectado === false) m.append(el('div', { className: 'convite' },
+    el('span', { textContent: 'Conecte sua conta Google para ver sua agenda aqui e usar no celular.' }),
+    el('button', { type: 'button', className: 'botao', textContent: 'Conectar', onclick: abrirAjustes })));
+  let algo = false;
+  for (const [nome, ls, cls] of blocos) if (ls.length) {
+    algo = true;
+    m.append(el('h2', { className: cls || '' }, nome + ' ', el('span', { textContent: ls.length })), el('ul', {}, ...ls));
+  }
+  if (!algo) m.append(el('p', { className: 'vazio', textContent: 'Nada pendente. Anote uma demanda no campo acima, por exemplo: enviar proposta amanhã às 14h.' }));
+  const feitas = demandas().filter(i => i.done).sort((a, b) => b.doneAt - a.doneAt);
+  if (feitas.length) {
+    const d = el('details', { id: 'feitas', open: telaDemandas.aberta || false }, el('summary', { textContent: `Concluídas (${feitas.length})` }), el('ul', {}, ...feitas.slice(0, 100).map(i => linha(i))));
+    d.ontoggle = () => telaDemandas.aberta = d.open;
+    m.append(d);
+  }
+}
+function telaAgenda(m) {
+  const muda = n => { mes = new Date(mes.getFullYear(), mes.getMonth() + n, 1); desenhar(); };
+  const ant = el('button', { type: 'button', textContent: '‹', onclick: () => muda(-1) }), prox = el('button', { type: 'button', textContent: '›', onclick: () => muda(1) });
+  ant.setAttribute('aria-label', 'Mês anterior'); prox.setAttribute('aria-label', 'Próximo mês');
+  m.append(el('div', { className: 'mes' }, ant, el('h2', { textContent: mes.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' }) }), prox));
+  const g = el('div', { className: 'grade' });
+  ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'].forEach(d => g.append(el('span', { textContent: d })));
+  const p = new Date(mes.getFullYear(), mes.getMonth(), 1), ini = mais(p, -p.getDay());
+  const ds = demandas().filter(i => i.due);
+  const doDiaD = d => ds.filter(i => i.due >= +zero(d) && i.due < +mais(d, 1));
+  const semanas = Math.ceil((p.getDay() + new Date(mes.getFullYear(), mes.getMonth() + 1, 0).getDate()) / 7);
+  for (let k = 0; k < semanas * 7; k++) {
+    const d = mais(ini, k), a = doDiaD(d).filter(i => !i.done).length, c = doDia(d).length;
+    const b = el('button', { type: 'button', className: (d.getMonth() !== mes.getMonth() ? 'fora ' : '') + (+d === +zero(new Date()) ? 'agora' : ''), onclick: () => { diaSel = d; desenhar(); } },
+      String(d.getDate()), el('span', { className: 'pontos', style: 'padding:0' }, a > 0 && el('i'), c > 0 && el('i', { className: 'g' })));
+    b.setAttribute('aria-pressed', +d === +zero(diaSel));
+    b.setAttribute('aria-label', `${d.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' })}, ${a} demandas, ${c} compromissos`);
+    g.append(b);
+  }
+  m.append(g);
+  const ls = listaDia(diaSel, doDiaD(diaSel)), nome = diaSel.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+  m.append(el('h2', { textContent: nome[0].toUpperCase() + nome.slice(1) }), ls.length ? el('ul', {}, ...ls) : el('p', { className: 'vazio', textContent: 'Nada marcado neste dia.' }));
+  const b = el('button', { type: 'button', className: 'botao leve', textContent: 'Nova demanda neste dia', style: 'margin-top:12px' });
+  b.onclick = () => abrir({ type: 'demanda', title: '', due: zero(diaSel).getTime() + 9 * 36e5 });
+  m.append(b);
+}
+function telaNotas(m) {
+  const ns = [...itens.values()].filter(i => i.type === 'nota' && !i.deleted).sort((a, b) => b.updatedAt - a.updatedAt);
+  if (!ns.length) return m.append(el('p', { className: 'vazio', textContent: 'Nenhuma nota ainda. Escreva um título no campo acima para começar.' }));
+  m.append(el('div', { className: 'notas' }, ...ns.map(n => el('button', { type: 'button', className: 'nota', onclick: () => abrir(itens.get(n.id)) }, el('b', { textContent: n.title }), el('span', { textContent: n.notes })))));
+}
+function desenhar(forcar) {
+  const e = $('estado');
+  e.textContent = NO_PC ? (cfg.conectado ? (estado.tipo === 'erro' ? 'Falha ao sincronizar' : estado.texto || '') + ' · Ajustes' : 'Ajustes') : (pendentes.size ? 'Enviando…' : estado.tipo === 'erro' ? 'Não sincronizado' : estado.texto || 'Carregando…');
+  e.className = 'estado' + (estado.tipo === 'erro' ? ' ruim' : '');
+  $('aviso').hidden = estado.tipo !== 'erro'; $('aviso').textContent = estado.texto || '';
+  // só redesenha se algo mudou, para não perder foco nem rolagem
+  const marca = JSON.stringify([aba, +mes, +diaSel, cfg.conectado, Math.floor(Date.now() / 60000), [...itens.values()], compromissos]);
+  if (!forcar && marca === ultimaTela) return;
+  ultimaTela = marca;
+  document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-selected', b.dataset.aba === aba));
+  $('texto').placeholder = aba === 'notas' ? 'Título da nova nota' : 'Ex.: enviar proposta amanhã às 14h';
+  $('texto').setAttribute('aria-label', aba === 'notas' ? 'Nova nota' : 'Nova demanda');
+  const m = el('main', { id: 'conteudo' });
+  ({ demandas: telaDemandas, agenda: telaAgenda, notas: telaNotas })[aba](m);
+  $('conteudo').replaceWith(m);
+}
+
+/* ---------- anotar ---------- */
+function pista() {
+  const p = $('pista'), t = $('texto').value.trim(); p.textContent = '';
+  if (!t || aba === 'notas') return;
+  const r = Logica.interpretar(t);
+  if (!r.due) return;
+  if (ignorarData) return p.append('Sem data.', el('button', { type: 'button', textContent: 'usar data', onclick: () => { ignorarData = false; pista(); } }));
+  p.append(`Vou lembrar ${quando(r.due)}${r.repeat ? ', ' + REPETE[r.repeat] : ''}.`, el('button', { type: 'button', textContent: 'sem data', onclick: () => { ignorarData = true; pista(); } }));
+}
+$('texto').oninput = () => { if (!$('texto').value) ignorarData = false; pista(); };
+const base = () => ({ id: crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12), type: 'demanda', title: '', notes: '', due: null, repeat: null, anchorDay: null, snoozeUntil: null, done: false, doneAt: null, deleted: false, createdAt: Date.now(), updatedAt: 0 });
+$('novo').onsubmit = e => {
+  e.preventDefault();
+  if (ouvindo) ouvindo.abort();
+  const t = $('texto').value.trim(); if (!t) return;
+  $('texto').value = '';
+  if (aba === 'notas') { $('pista').textContent = ''; return abrir({ type: 'nota', title: t }); }
+  const r = ignorarData ? { title: t, due: null, repeat: null } : Logica.interpretar(t);
+  ignorarData = false; pista();
+  salvar({ ...base(), ...r, anchorDay: r.repeat === 'monthly' ? new Date(r.due).getDate() : null });
+};
+
+/* ---------- voz ---------- */
+const Fala = window.SpeechRecognition || window.webkitSpeechRecognition;
+let ouvindo = null;
+const FALHAS = { 'not-allowed': 'O microfone está bloqueado. Libere o microfone para este aplicativo nas permissões do navegador.', 'service-not-allowed': 'O reconhecimento de voz está desligado neste aparelho.',
+  network: 'A voz precisa de internet. Digite a demanda ou tente de novo com conexão.', 'no-speech': 'Não ouvi nada. Toque no microfone e fale de novo.', 'audio-capture': 'Nenhum microfone encontrado.' };
+if (Fala && (WEB || NO_PC)) {
+  $('voz').hidden = false;
+  $('voz').onclick = () => {
+    if (ouvindo) return ouvindo.stop();
+    const f = ouvindo = new Fala(); let falha = '';
+    f.lang = 'pt-BR'; f.interimResults = true; f.continuous = false;
+    f.onresult = e => { const t = [...e.results].map(r => r[0].transcript).join('').trim(); $('texto').value = t.charAt(0).toUpperCase() + t.slice(1); ignorarData = false; pista(); };
+    f.onerror = e => falha = e.error === 'aborted' ? '' : FALHAS[e.error] || 'Não consegui ouvir. Tente de novo.';
+    // não anota sozinho: a pessoa confere o texto e a data e toca em Anotar
+    f.onend = () => { ouvindo = null; $('voz').setAttribute('aria-pressed', 'false'); if (falha) $('pista').textContent = falha; else if (!$('texto').value) $('pista').textContent = ''; };
+    try { f.start(); } catch { ouvindo = null; return; }
+    $('texto').value = ''; $('pista').textContent = 'Ouvindo. Fale, por exemplo: enviar proposta amanhã às 14h.'; $('voz').setAttribute('aria-pressed', 'true');
+  };
+}
+
+/* ---------- editor ---------- */
+const p2 = n => String(n).padStart(2, '0');
+function abrir(i) {
+  editando = i; const nota = i.type === 'nota', d = i.due && new Date(i.due);
+  $('eTitulo').textContent = (i.id ? 'Editar ' : 'Nova ') + (nota ? 'nota' : 'demanda');
+  $('eNome').value = i.title; $('eNotas').value = i.notes || '';
+  $('eDatas').hidden = nota; $('eRotulo').textContent = nota ? 'Texto' : 'Detalhes';
+  $('eNotas').style.minHeight = nota ? '45vh' : '110px';
+  $('eDia').value = d ? `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}` : '';
+  $('eHora').value = d ? `${p2(d.getHours())}:${p2(d.getMinutes())}` : '';
+  $('eRepetir').value = i.repeat || ''; $('eApagar').hidden = !i.id;
+  $('editor').showModal(); (nota && i.title ? $('eNotas') : $('eNome')).focus();
+}
+$('eForm').onsubmit = () => {
+  const i = editando, atual = i.id ? itens.get(i.id) || i : { ...base(), type: i.type };
+  let dia = $('eDia').value, h = $('eHora').value, due = null;
+  if (!dia && (h || $('eRepetir').value)) { const n = new Date(); dia = `${n.getFullYear()}-${p2(n.getMonth() + 1)}-${p2(n.getDate())}`; }
+  if (dia && i.type !== 'nota') due = new Date(dia + 'T' + (h || '09:00')).getTime();
+  const repeat = due ? $('eRepetir').value || null : null;
+  salvar({ ...atual, title: $('eNome').value.trim() || '(sem título)', notes: $('eNotas').value, due, repeat,
+    anchorDay: repeat === 'monthly' ? (due === atual.due && atual.anchorDay) || new Date(due).getDate() : null,
+    snoozeUntil: due === atual.due ? atual.snoozeUntil : null });
+};
+$('eApagar').onclick = () => {
+  const antes = itens.get(editando.id); $('editor').close();
+  salvar({ ...antes, deleted: true });
+  torrada(antes.type === 'nota' ? 'Nota apagada.' : 'Demanda apagada.', () => salvar(antes));
+};
+document.querySelectorAll('[data-fechar]').forEach(b => b.onclick = () => b.closest('dialog').close());
+let relogio;
+function torrada(texto, desfazer) {
+  const t = $('torrada'); clearTimeout(relogio);
+  t.firstChild.textContent = texto; t.lastChild.hidden = !desfazer;
+  t.lastChild.onclick = () => { t.hidden = true; desfazer(); };
+  t.hidden = false; relogio = setTimeout(() => t.hidden = true, 7000);
+}
+
+/* ---------- ajustes (computador) ---------- */
+function abrirAjustes() {
+  $('aNag').value = cfg.intervalo; $('aSom').checked = cfg.som; $('aInicio').checked = cfg.iniciar; $('aUrl').value = cfg.url || '';
+  $('aErro').hidden = true; mostrarCelular(); $('ajustes').open || $('ajustes').showModal();
+}
+function mostrarCelular() {
+  $('aPassos').hidden = cfg.conectado; $('aCelular').hidden = !cfg.conectado;
+  if (!cfg.conectado) return;
+  const m = Logica.qr(cfg.linkCelular), c = $('aQr'), x = c.getContext('2d');
+  c.hidden = !m; if (!m) return;
+  x.fillStyle = '#fff'; x.fillRect(0, 0, 61, 61); x.fillStyle = '#000';
+  m.forEach((l, y) => l.forEach((v, k) => v && x.fillRect(k + 4, y + 4, 1, 1)));
+}
+async function copiar(texto, b) {
+  const antes = b.textContent;
+  try { await navigator.clipboard.writeText(texto); b.textContent = 'Copiado'; } catch { b.textContent = 'Não foi possível copiar'; }
+  setTimeout(() => b.textContent = antes, 2500);
+}
+$('aCopiar').onclick = async e => { const b = e.currentTarget; copiar((await pc('codigo')).codigo, b); };
+$('aLink').onclick = e => copiar(cfg.linkCelular, e.currentTarget);
+$('aSalvar').onclick = async () => {
+  const b = $('aSalvar'); b.disabled = true; b.textContent = 'Salvando…'; $('aErro').hidden = true;
+  try {
+    const antes = cfg.conectado;
+    const r = await pc('config', { url: $('aUrl').value.trim(), intervalo: Number($('aNag').value), som: $('aSom').checked, iniciar: $('aInicio').checked });
+    cfg = r.config; await sincronizar();
+    if (!antes && cfg.conectado) { mostrarCelular(); torrada('Conta conectada.'); } else $('ajustes').close();
+  } catch (e) { $('aErro').textContent = e.message; $('aErro').hidden = false; }
+  b.disabled = false; b.textContent = 'Salvar';
+};
+$('estado').onclick = () => NO_PC ? abrirAjustes() : sincronizar();
+
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => { aba = b.dataset.aba; ignorarData = false; desenhar(); pista(); });
+
+/* ---------- início ---------- */
+function iniciar(hash) {
+  const k = /[#&]?k=([\w-]+)/.exec(hash || '');
+  chave = k ? k[1] : ler('chave') || '';
+  if (chave) guardar('chave', chave);
+  if (WEB) {
+    const u = /[#&]u=([\w-]+)/.exec(hash || '');
+    destino = u ? u[1] : ler('destino') || '';
+    if (destino) guardar('destino', destino); else chave = '';
+    if (hash) history.replaceState(null, '', location.pathname); // tira a chave do endereço
+    try { const c = JSON.parse(ler('copia') || 'null'); if (c) { itens = new Map(c.itens.map(i => [i.id, i])); compromissos = c.compromissos; } } catch { /* ignora */ }
+  }
+  if (!NO_PC) try { JSON.parse(ler('pendentes') || '[]').forEach(i => { pendentes.set(i.id, i); itens.set(i.id, i); }); } catch { /* ignora */ }
+  if (!chave) estado = { tipo: 'erro', texto: 'Abra pelo QR code que aparece em Ajustes, no programa do computador.' };
+  desenhar(true); sincronizar();
+  setInterval(sincronizar, NO_PC ? 2000 : 60000);
+  setInterval(desenhar, 15000);
+  document.addEventListener('visibilitychange', () => document.hidden || sincronizar());
+}
+if (WEB) {
+  navigator.serviceWorker?.register('sw.js');
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); convite = e; $('instalar').hidden = false; });
+  addEventListener('appinstalled', () => { $('instalar').hidden = true; torrada('Aplicativo instalado.'); });
+  addEventListener('online', () => sincronizar());
+  addEventListener('hashchange', () => /k=/.test(location.hash) && location.reload());
+  $('bInstalar').onclick = async () => { if (!convite) return; convite.prompt(); await convite.userChoice; convite = null; $('instalar').hidden = true; };
+}
+NO_PC || WEB ? iniciar(location.hash) : google.script.url.getLocation(l => iniciar(l.hash));
+})();
+</script>
+</body>
+</html>
