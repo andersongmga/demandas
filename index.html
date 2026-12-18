@@ -6,7 +6,9 @@
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#0b6357">
-<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Demandas">
+<script>if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) document.documentElement.dataset.ios = 'sim'; else document.head.append(Object.assign(document.createElement('link'), { rel: 'manifest', href: 'manifest.webmanifest' }));</script>
 <link rel="icon" href="logo-192.png">
 <link rel="apple-touch-icon" href="logo-mascara-192.png">
 <title>Minhas Demandas</title>
@@ -129,6 +131,11 @@ canvas { display: block; margin: 12px auto; border-radius: 8px; width: 244px; he
   </header>
   <div class="aviso" id="aviso" hidden></div>
   <div class="convite" id="instalar" hidden><span>Tenha o Minhas Demandas como aplicativo no celular.</span><button type="button" class="botao" id="bInstalar">Instalar</button></div>
+  <form class="convite" id="entrar" hidden>
+    <label style="flex:1 1 100%;margin:0">Cole aqui o link do celular. Ele está no programa do computador, em Ajustes, no botão Copiar link do celular. <input class="campo" id="link" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+    <span id="entrarErro" style="flex:1 1 100%" hidden>Este link não está completo. Copie de novo e cole aqui.</span>
+    <button class="botao">Entrar</button>
+  </form>
   <main id="conteudo"></main>
 </div>
 
@@ -173,6 +180,12 @@ canvas { display: block; margin: 12px auto; border-radius: 8px; width: 244px; he
     <p style="margin:0">Aponte a câmera do celular, abra o link e toque em <b>Instalar</b>. Este código dá acesso às suas demandas e aos seus compromissos: não mostre a outras pessoas.</p>
     <canvas id="aQr" width="61" height="61" role="img" aria-label="QR code com o link do celular"></canvas>
     <button type="button" class="botao leve" id="aLink">Copiar link do celular</button>
+  </div>
+  <h2 style="margin-top:18px">Backup</h2>
+  <p style="margin:0 0 10px" id="aBackup"></p>
+  <div id="aVoltar" hidden>
+    <label>Recuperar o que foi apagado desde <select class="campo" id="aDia"></select></label>
+    <button type="button" class="botao leve" id="aRecuperar">Recuperar</button>
   </div>
   <div class="aviso" id="aErro" hidden></div>
   <div class="acoes"><button type="button" class="botao leve" data-fechar>Fechar</button><button type="button" class="botao" id="aSalvar">Salvar</button></div>
@@ -367,6 +380,8 @@ if (typeof module !== 'undefined') module.exports = Logica;
 const $ = id => document.getElementById(id);
 const WEB = document.documentElement.dataset.modo === 'web'; // versão instalável no celular
 const NO_PC = !WEB && !(window.google && google.script);
+const IPHONE = WEB && document.documentElement.dataset.ios === 'sim';
+const INSTALADO = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
 let destino = '', convite = null;
 let itens = new Map(), compromissos = [], pendentes = new Map(), aba = 'demandas', cfg = {}, estado = {};
 let mes = new Date(), diaSel = new Date(), editando = null, ignorarData = false, chave = '', ultimaTela = '', enviando = false, rev = 0;
@@ -577,7 +592,7 @@ const Fala = window.SpeechRecognition || window.webkitSpeechRecognition;
 let ouvindo = null;
 const FALHAS = { 'not-allowed': 'O microfone está bloqueado. Libere o microfone para este aplicativo nas permissões do navegador.', 'service-not-allowed': 'O reconhecimento de voz está desligado neste aparelho.',
   network: 'A voz precisa de internet. Digite a demanda ou tente de novo com conexão.', 'no-speech': 'Não ouvi nada. Toque no microfone e fale de novo.', 'audio-capture': 'Nenhum microfone encontrado.' };
-if (Fala && (WEB || NO_PC)) {
+if (Fala && (WEB || NO_PC) && !(IPHONE && INSTALADO)) { // no ícone do iPhone a voz do navegador não funciona; o teclado tem ditado
   $('voz').hidden = false;
   $('voz').onclick = () => {
     if (ouvindo) return ouvindo.stop();
@@ -632,8 +647,25 @@ function torrada(texto, desfazer) {
 /* ---------- ajustes (computador) ---------- */
 function abrirAjustes() {
   $('aNag').value = cfg.intervalo; $('aSom').checked = cfg.som; $('aInicio').checked = cfg.iniciar; $('aUrl').value = cfg.url || '';
-  $('aErro').hidden = true; mostrarCelular(); $('ajustes').open || $('ajustes').showModal();
+  $('aErro').hidden = true; mostrarCelular(); mostrarBackups(); $('ajustes').open || $('ajustes').showModal();
 }
+async function mostrarBackups() {
+  let l = []; try { l = (await pc('backups')).backups; } catch { /* mostra como sem backup */ }
+  const dia = b => new Date(b.dia + 'T12:00').toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' });
+  $('aBackup').textContent = l.length ? `Último: ${dia(l[0])}. ${l.length === 1 ? '1 dia guardado' : l.length + ' dias guardados'} neste computador.` : 'O primeiro backup é feito assim que houver uma demanda ou nota.';
+  const uteis = l.filter(b => b.faltam);
+  $('aVoltar').hidden = !uteis.length;
+  $('aDia').replaceChildren(...uteis.map(b => el('option', { value: b.dia, textContent: `${dia(b)} (${b.faltam === 1 ? '1 item' : b.faltam + ' itens'} para recuperar)` })));
+}
+$('aRecuperar').onclick = async () => {
+  $('aErro').hidden = true;
+  try {
+    const q = (await pc('recuperar', { dia: $('aDia').value })).quantos;
+    await sincronizar(); await mostrarBackups();
+    torrada(q === 1 ? '1 item recuperado.' : q + ' itens recuperados.');
+    $('ajustes').close();
+  } catch (e) { $('aErro').textContent = e.message; $('aErro').hidden = false; }
+};
 function mostrarCelular() {
   $('aPassos').hidden = cfg.conectado; $('aCelular').hidden = !cfg.conectado;
   if (!cfg.conectado) return;
@@ -672,11 +704,14 @@ function iniciar(hash) {
     const u = /[#&]u=([\w-]+)/.exec(hash || '');
     destino = u ? u[1] : ler('destino') || '';
     if (destino) guardar('destino', destino); else chave = '';
-    if (hash) history.replaceState(null, '', location.pathname); // tira a chave do endereço
+    // No iPhone o ícone não enxerga os dados do Safari: a chave precisa ir no endereço que ele guarda.
+    if (IPHONE) { if (chave) history.replaceState(null, '', location.pathname + `#u=${destino}&k=${chave}`); }
+    else if (hash) history.replaceState(null, '', location.pathname); // nos outros, tira a chave do endereço
+    $('entrar').hidden = !!chave;
     try { const c = JSON.parse(ler('copia') || 'null'); if (c) { itens = new Map(c.itens.map(i => [i.id, i])); compromissos = c.compromissos; } } catch { /* ignora */ }
   }
   if (!NO_PC) try { JSON.parse(ler('pendentes') || '[]').forEach(i => { pendentes.set(i.id, i); itens.set(i.id, i); }); } catch { /* ignora */ }
-  if (!chave) estado = { tipo: 'erro', texto: 'Abra pelo QR code que aparece em Ajustes, no programa do computador.' };
+  if (!chave) estado = { tipo: 'erro', texto: 'Este aparelho ainda não está conectado. Leia o QR code que aparece em Ajustes, no programa do computador.' };
   desenhar(true); sincronizar();
   setInterval(sincronizar, NO_PC ? 2000 : 60000);
   setInterval(desenhar, 15000);
@@ -686,8 +721,15 @@ if (WEB) {
   navigator.serviceWorker?.register('sw.js');
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); convite = e; $('instalar').hidden = false; });
   addEventListener('appinstalled', () => { $('instalar').hidden = true; torrada('Aplicativo instalado.'); });
+  if (IPHONE && !INSTALADO) { $('instalar').firstElementChild.textContent = 'Para instalar no iPhone: toque em Compartilhar (o quadrado com a seta para cima) e depois em Adicionar à Tela de Início. Se não achar Compartilhar, toque antes nos três pontinhos.'; $('bInstalar').hidden = true; $('instalar').hidden = false; }
+  $('entrar').onsubmit = e => {
+    e.preventDefault();
+    const m = /#(u=[\w-]+&k=[\w-]+)/.exec($('link').value);
+    if (!m) { $('entrarErro').hidden = false; return; }
+    location.hash = m[1]; location.reload();
+  };
   addEventListener('online', () => sincronizar());
-  addEventListener('hashchange', () => /k=/.test(location.hash) && location.reload());
+  addEventListener('hashchange', () => /k=/.test(location.hash) && !location.hash.includes('k=' + chave) && location.reload());
   $('bInstalar').onclick = async () => { if (!convite) return; convite.prompt(); await convite.userChoice; convite = null; $('instalar').hidden = true; };
 }
 NO_PC || WEB ? iniciar(location.hash) : google.script.url.getLocation(l => iniciar(l.hash));

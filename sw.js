@@ -1,5 +1,5 @@
 // Guarda a tela para abrir sem internet. Os dados ficam no próprio aparelho, não aqui.
-const CACHE = 'demandas-001CD015A9', ARQUIVOS = ['./', 'manifest.webmanifest', 'logo-192.png', 'logo-512.png'];
+const CACHE = 'demandas-6961D1EFCD', ARQUIVOS = ['./', 'manifest.webmanifest', 'logo-192.png', 'logo-512.png'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARQUIVOS))); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('demandas-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
